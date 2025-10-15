@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Adaptable Humanoid Control.">
+  <meta name="keywords" content="Humanoid Standing-up Control">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Towards Adaptable Humanoid Control via Adaptive Motion Tracking</title>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+
+    gtag('config', 'G-PYVRSFMDRL');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <!-- <link rel="icon" href="static/images/icon2.png"> -->
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script src="static/js/bulma-carousel.min.js"></script>
+  <script src="static/js/bulma-slider.min.js"></script>
+  <script src="static/js/index.js"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <!-- <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://keunhong.com">
+      <span class="icon">
+          <i class="fas fa-home"></i>
+      </span>
+      </a>
+
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link">
+          More Research
+        </a>
+        <div class="navbar-dropdown">
+          <a class="navbar-item" href="https://hypernerf.github.io">
+            HyperNeRF
+          </a>
+          <a class="navbar-item" href="https://nerfies.github.io">
+            Nerfies
+          </a>
+          <a class="navbar-item" href="https://latentfusion.github.io">
+            LatentFusion
+          </a>
+          <a class="navbar-item" href="https://photoshape.github.io">
+            PhotoShape
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div> -->
+
+</nav>
+
+
+<section class="hero">
+<header class="image-header">
+    <div class="header-background">
+        <!-- 替换视频为图片 -->
+        <img src="assets/teaser_website.png" alt="网站背景" id="image-bg">
+    </div>
+    <div class="header-content">
+        <h1 style="font-size: 5.25vw;"><b>AdaMimic</b></h1>
+        <p style="font-size: 3.5vw; margin-top: 1em;">Towards Adaptable Humanoid Control via Adaptive Motion Tracking</p>
+        <!-- <br /> -->
+        <!-- <p style="font-size: 2vw;">Robotics: Science and Systems (RSS) 2025</p> -->
+    </div>
+    <!-- Hero footer: will stick at the bottom -->
+    <div class="hero-foot is-hidden-mobile">
+        <nav class="tabs is-boxed is-fullwidth is-size-5" style="margin-top: 10em;">
+            <ul>
+                <li style="font-size: 0.8vw;"><a href="#adaptation">Adaptation Performance</a></li>
+                <li style="font-size: 0.8vw;"><a href="#baseline">Baseline Comparision</a></li>
+                <li style="font-size: 0.8vw;"><a href="#framework">Method Overview</a></li>
+                <li style="font-size: 0.8vw;"><a href="#ack">Related Links</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+  <div class="hero-body">
+    <div class="container is-max-widescreen">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Towards Adaptable Humanoid Control via <br />Adaptive Motion Tracking</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://taohuang13.github.io/">Tao Huang</a><sup>2,1</sup>,</span>
+            <span class="author-block">
+              <a href="https://why618188.github.io/">Huayi Wang</a><sup>1,2</sup>,
+            <span class="author-block">
+              <a href="https://renjunli99.github.io/">Junli Ren</a><sup>1</sup>,</span>
+            </span>
+            <span class="author-block">
+              <a href="https://yinkangning0124.github.io/">Kangning Yin</a><sup>1,2</sup>,</span>
+            </span>
+            <span class="author-block">
+              <a href="https://openreview.net/profile?id=%7EZiRui_Wang4">Zirui Wang</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://xiao-chen.tech/">Xiao Chen</a><sup>1</sup>,
+            </span>
+            <br />
+            <span class="author-block">
+              <a href="https://trap-1.github.io/">Feiyu Jia</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://taohuang13.github.io/humanoid-standingup.github.io/">Wentao Zhang</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://junfeng-long.github.io/">Jungfeng Long</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://wangjingbo1219.github.io/">Jingbo Wang</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://oceanpang.github.io/">Jiangmiao Pang</a><sup>1</sup>
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Shanghai AI Laboratory</span>
+            <span class="author-block"><sup>2</sup>Shanghai Jiao Tong University</span>
+            <!-- <span style="font-weight: bolder; color: hsl(34, 84%, 45%);">💐 RSS 2025 Best Systems Paper Finalist🎉</span> -->
+            <!-- <span style="color: hsl(34, 84%, 45%);"><b>RSS 2025</b></span> -->
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link. -->
+              <span class="link-block">
+                <a href="./assets/paper.pdf"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2502.08378"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <!-- Video Link. -->
+              <span class="link-block">
+                <a href="https://youtu.be/OGDoPvs7GS0"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-youtube"></i>
+                  </span>
+                  <span>Video</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://x.com/TaouHuang/status/1890016250304270801"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-twitter"></i>
+                  </span>
+                  <span>X</span>
+                </a>
+              </span>
+              <!-- <span class="link-block">
+                <a href="https://www.bilibili.com/video/BV1o2KPeUEob/?spm_id_from=333.337.search-card.all.click&vd_source=ef6a9a20816968cc19099a3f662afd86"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <img src="./static/images/icons8-bilibili.svg"></img>
+                  </span>
+                  <span>Bilibili</span>
+                </a>
+              </span> -->
+              <!-- Code Link. -->
+              <span class="link-block">
+                <a href="https://github.com/OpenRobotLab/HoST"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                  </a>
+              </span>
+              <!-- Dataset Link. -->
+              <!-- <span class="link-block">
+                <a href="https://github.com/google/nerfies/releases/tag/0.1"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="far fa-images"></i>
+                  </span>
+                  <span>Data</span>
+                  </a>
+                </span> -->
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <video id="teaser" autoplay muted loop playsinline height="100%">
+        <source src="static/videos/teaser.mp4"
+                type="video/mp4">
+      </video>
+      <h2 class="subtitle has-text-centered">
+        <span class="dnerf">Nerfies</span> turns selfie videos from your phone into
+        free-viewpoint
+        portraits.
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <div id="results-carousel" class="carousel results-carousel">
+        <div class="item item-steve">
+          <video poster="" id="steve" autoplay controls muted loop playsinline height="100%">
+            <source src="static/videos/steve.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-chair-tp">
+          <video poster="" id="chair-tp" autoplay controls muted loop playsinline height="100%">
+            <source src="static/videos/chair-tp.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-shiba">
+          <video poster="" id="shiba" autoplay controls muted loop playsinline height="100%">
+            <source src="static/videos/shiba.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-fullbody">
+          <video poster="" id="fullbody" autoplay controls muted loop playsinline height="100%">
+            <source src="static/videos/fullbody.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-blueshirt">
+          <video poster="" id="blueshirt" autoplay controls muted loop playsinline height="100%">
+            <source src="static/videos/blueshirt.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-mask">
+          <video poster="" id="mask" autoplay controls muted loop playsinline height="100%">
+            <source src="static/videos/mask.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-coffee">
+          <video poster="" id="coffee" autoplay controls muted loop playsinline height="100%">
+            <source src="static/videos/coffee.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-toby">
+          <video poster="" id="toby" autoplay controls muted loop playsinline height="100%">
+            <source src="static/videos/toby2.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>  -->
+
+
+<section class="section">
+  <div class="container is-max-widescreen" style="margin-top: -5em;">
+    <hr width="100%" size="2">
+    <!-- Paper video. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-10">
+        <h2 class="title is-3">Overview</h2>
+        <div class="content has-text-justified" >
+          <p>
+          Humanoid robots are envisioned to adapt demonstrated motions to diverse real-world conditions while accurately preserving motion patterns. Existing motion prior approaches enable well adaptability with a few motions but often
+          sacrifice imitation accuracy, whereas motion tracking methods achieve accurate imitation yet require many training motions and
+          a test-time target motion to adapt. To combine their strengths, we introduce AdaMimic, a novel motion tracking algorithm that
+          enables adaptable humanoid control from a single reference
+          motion. To reduce data dependence while ensuring adaptability,
+          our method first creates an augmented dataset by sparsifying
+          the single reference motion into keyframes and applying light
+          editing with minimal physical assumptions. A policy is then
+          initialized by tracking these sparse keyframes to generate dense
+          intermediate motions, and adapters are subsequently trained
+          to adjust tracking speed and refine low-level actions based
+          on the adjustment, enabling flexible time warping that further
+          improves imitation accuracy and adaptability. We validate these
+          significant improvements in our approach in both simulation
+          and the real-world Unitree G1 humanoid robot in multiple tasks
+          across a wide range of adaptation conditions. 
+          </p>
+        </div>
+        <div class="publication-video">
+          <!-- <iframe src="https://www.youtube.com/embed/Yruh-3CFwE4?rel=0&amp;showinfo=0" -->
+           <!-- https://youtu.be/OGDoPvs7GS0 -->
+           <iframe src="https://youtu.be/OGDoPvs7GS0"
+                  frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<section class="section" id="adaptation">
+  <div class="container is-max-fullhd" style="margin-top: -5em;">
+    <hr width="100%" size="2">
+    <h2 class="title is-3 has-text-centered">Adaptation Performance</h2>
+    <div class="columns is-centered">
+      <!-- Visual Effects. -->
+      <div class="column">
+        <h2 class="title is-4 has-text-centered">Jump Up Step</h2>
+        <div class="columns is-centered">
+          <div class="column content has-text-centered"> <!-- Centered text -->
+            <!-- <p>
+              As a byproduct of our method, we can also solve the matting problem by ignoring
+              samples that fall outside of a bounding box during rendering.
+            </p> -->
+            <video  controls playsinline height="100%" class="rounded-video">
+              <source src="./assets/ada-highjumpstep.mp4"
+                      type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+      <!--/ Visual Effects. -->
+
+        <h2 class="title is-4 has-text-centered">Tennis Hit</h2>
+        <div class="columns is-centered">
+          <div class="column content has-text-centered"> <!-- Centered text -->
+            <!-- <p>
+              As a byproduct of our method, we can also solve the matting problem by ignoring
+              samples that fall outside of a bounding box during rendering.
+            </p> -->
+            <video  controls playsinline height="100%" class="rounded-video">
+              <source src="./assets/ada-tennis.mp4"
+                      type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+
+        <h2 class="title is-4 has-text-centered">Far Jump</h2>
+        <div class="columns is-centered">
+          <div class="column content has-text-centered"> <!-- Centered text -->
+            <!-- <p>
+              As a byproduct of our method, we can also solve the matting problem by ignoring
+              samples that fall outside of a bounding box during rendering.
+            </p> -->
+            <video  controls playsinline height="100%" class="rounded-video">
+              <source src="./assets/ada-farjump.mp4"
+                      type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+      </div>
+        
+      <!--/ Visual Effects. -->
+
+
+      <!-- Matting. -->
+      <div class="column">
+        <h2 class="title is-4 has-text-centered">Jump Down Step</h2>
+        <div class="columns is-centered">
+          <div class="column content has-text-centered"> <!-- Centered text -->
+            <!-- <p>
+              As a byproduct of our method, we can also solve the matting problem by ignoring
+              samples that fall outside of a bounding box during rendering.
+            </p> -->
+            <video  controls playsinline height="100%" class="rounded-video">
+              <source src="./assets/ada-downjumpstep.mp4"
+                      type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+
+        <h2 class="title is-4 has-text-centered">Tennis</h2>
+        <div class="columns is-centered">
+          <div class="column content has-text-centered"> <!-- Centered text -->
+            <!-- <p>
+              As a byproduct of our method, we can also solve the matting problem by ignoring
+              samples that fall outside of a bounding box during rendering.
+            </p> -->
+            <video  controls playsinline height="100%" class="rounded-video">
+              <source src="./assets/ada-tennis.mp4"
+                      type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+        
+        <h2 class="title is-4 has-text-centered">Triple Jump</h2>
+        <div class="columns is-centered">
+          <div class="column content has-text-centered"> <!-- Centered text -->
+            <!-- <p>
+              As a byproduct of our method, we can also solve the matting problem by ignoring
+              samples that fall outside of a bounding box during rendering.
+            </p> -->
+            <video  controls playsinline height="100%" class="rounded-video">
+              <source src="./assets/ada-triplejump.mp4"
+                      type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+
+
+    <div class="container is-max-fullhd" id="baseline">
+      <hr width="100%" size="2">
+      <h2 class="title is-3 has-text-centered">Baseline Comparision</h2>
+      <div class="columns is-centered">
+        <div class="column">
+          <h2 class="title is-4 has-text-centered">Tennis Hit</h2>
+          <div class="columns is-centered">
+            <div class="column content has-text-centered"> <!-- Centered text -->
+              <!-- <p>
+                As a byproduct of our method, we can also solve the matting problem by ignoring
+                samples that fall outside of a bounding box during rendering.
+              </p> -->
+              <video  controls playsinline height="100%" class="rounded-video">
+                <source src="./assets/comp_tennis.mp4"
+                        type="video/mp4">
+              </video>
+            </div>
+          </div>
+  
+        <!-- Matting. -->
+        <!-- <div class="column"> -->
+          <h2 class="title is-4 has-text-centered">High Jump</h2>
+          <div class="columns is-centered">
+            <div class="column content has-text-centered"> <!-- Centered text -->
+              <!-- <p>
+                As a byproduct of our method, we can also solve the matting problem by ignoring
+                samples that fall outside of a bounding box during rendering.
+              </p> -->
+              <video  controls playsinline height="100%" class="rounded-video">
+                <source src="./assets/comp_highjump.mp4"
+                        type="video/mp4">
+              </video>
+            </div>
+          </div>
+        <!-- </div> -->
+        </div>
+
+        <div class="column">
+        <h2 class="title is-4 has-text-centered">Far Jump</h2>
+        <div class="columns is-centered">
+          <div class="column content has-text-centered"> <!-- Centered text -->
+            <!-- <p>
+              As a byproduct of our method, we can also solve the matting problem by ignoring
+              samples that fall outside of a bounding box during rendering.
+            </p> -->
+            <video  controls playsinline height="100%" class="rounded-video">
+              <source src="./assets/comp-farjump.mp4"
+                      type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+      <!--/ Visual Effects. -->
+
+      <!-- Matting. -->
+      <!-- <div class="column"> -->
+        <h2 class="title is-4 has-text-centered">Jump Up Step</h2>
+        <div class="columns is-centered">
+          <div class="column content has-text-centered"> <!-- Centered text -->
+            <!-- <p>
+              As a byproduct of our method, we can also solve the matting problem by ignoring
+              samples that fall outside of a bounding box during rendering.
+            </p> -->
+            <video  controls playsinline height="100%" class="rounded-video">
+              <source src="./assets/comp_step.mp4"
+                      type="video/mp4">
+            </video>
+          </div>
+        </div>
+      <!-- </div> -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-fullhd" style="margin-top: -5em;">
+    <hr width="100%" size="2">
+    <!-- method. -->
+    <div class="columns is-centered has-text-centered" id="framework">
+      <div class="column is-11">
+        <h2 class="title">Method</h2>
+
+        <div class="columns is-centered has-text-centered">
+          <div class="column">
+            <img src="./assets/method.png"
+                 class="interpolation-image"
+                 alt="Interpolate start reference image."/>
+          </div>
+        </div>
+
+        <div class="content has-text-justified" >
+          <p>
+          Our method learns adaptive motion tracking from a single reference motion via the following key design choices:
+        </p>
+        <ul>
+        <li><b>Motion Processing:</b> The retargeted reference motion is sparsified and edited to obtain the augmented motions for adaptation. </li>
+        <li><b>Training Stage 1:</b> The augmented motions initialize a tracking policy with sparse rewards in global coordinates and dense rewards in local coordinates, which are optimized by double critics separately.</li>
+        <li><b>Training Stage 2:</b> Two adapters are trained to enable effective time warping for improved tracking performance. </li>
+        <li><b>Hardware Deployment:</b> The policy can be directly deployed on Unitree G1 robot with lidar odometry.</li>
+        </ul>  
+        </div>
+
+        <div class="columns is-centered has-text-centered">
+          <div class="column">
+            <img src="./assets/task_mocap.png"
+                 class="interpolation-image"
+                 alt="Interpolate start reference image."/>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!--/ Abstract. -->
+
+
+  </div>
+</section>
+
+
+<!-- Related Links. -->
+<section class="section">
+  <div class="container is-max-fullhd" style="margin-top: -5em;">
+    <hr width="100%" size="2">
+    <div class="columns is-centered has-text-centered" id="ack">
+      <div class="column is-11">
+        <h2 class="title is-3">Related Links</h2>
+        <div class="content has-text-justified">
+          <p>Many excellent works inspire the design of AdaMimic.</p>
+          <ul>
+            <!-- <li>Inspied by <a href="https://minedojo.org/">MineDojo</a>, the name "BeamDojo" combines the words "beam" (referring to sparse footholds like beams) and "dojo" (a place of training or learning), reflecting the goal of training agile locomotion on such challenging terrains.</li> -->
+            <li>The designs of motion adaptation and keyframing are inspired by <a href="https://dl.acm.org/doi/10.1145/364338.364400">Motion Path Editing</a> and <a href="https://sites.google.com/view/robot-keyframing">RobotKeyframing</a>.</li>
+            <li>The design of time warping (phase adapter) is inspired by a very <a href="https://mrl.snu.ac.kr/research/ProjectParameterizedMotion/ParameterizedMotion.html">related work</a>. Differently, we explore keyframe-based adapation.</li>
+            <li>The design of two-stage framework is partially inspired by <a href="https://agile.human2humanoid.com/">ASAP</a>. We found 1-stage training struggles at optimization.</li>
+            <li>The design of double-critic module is inspired by <a href="https://sites.google.com/view/robot-keyframing">RobotKeyframing</a>, <a href="https://why618188.github.io/beamdojo/">Embrace Collisions</a>, and <a href="https://why618188.github.io/beamdojo/">BeamDojo</a>.</li>
+            <li>The design of hardware PD controller is inspired by <a href="https://beyondmimic.github.io/">BeyondMimic</a>. We found it significantly improves hardware stability, smoothness, and safety.</li>
+            <li>The ideas of baselines <a href="https://xbpeng.github.io/projects/DeepMimic/index.html">DeepMimic</a> and <a href="https://xbpeng.github.io/projects/AMP/index.html">AMP</a> are fundamental.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BibTeX -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-fullhd content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>
+  @article{huang2025host,
+  title     = {Learning Humanoid Standing-up Control across Diverse Postures},
+  author    = {Huang, Tao and Ren, Junli and Wang, Huayi and Wang, Zirui and Ben, Qingwei and Wen, Muning and Chen, Xiao and Li, Jianan and Pang, Jiangmiao},
+  journal   = {arXiv preprint arXiv:2502.08378},
+  year      = {2025},
+  }
+</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container is-centered" >
+    <!-- <div class="content has-text-centered">
+      <a class="icon-link"
+         href="static/videos/nerfies_paper.pdf">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/keunhong" class="external-link" disabled>
+        <i class="fab fa-github"></i>
+      </a>
+    </div> -->
+    <div class="columns is-centered">
+      <div class="column is-8 is-centered">
+        <div class="content is-centered">
+          <p>
+            This website is borrowed from <a
+            href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> and <a
+            href="https://umi-on-legs.github.io/">UMI-On-Legs</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
